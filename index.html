@@ -200,7 +200,7 @@
         // Dispara o carregamento inicial assim que o Firebase conectar
         window.carregarDadosFirestore();
     </script>
-<link rel="manifest" href="./manifest.webmanifest?v=1.31">
+<link rel="manifest" href="./manifest.webmanifest?v=1.32">
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
 <link rel="apple-touch-icon" href="./icons/icon-192.png">
 </head>
@@ -225,7 +225,7 @@
                 </div>
             </div>
             <div class="p-5 text-xs text-slate-500 border-t border-slate-800">
-                Controle Financeiro v1.31 (Firebase)
+                Controle Financeiro v1.32 (Firebase)
             </div>
         </div>
 
@@ -337,7 +337,7 @@
                 </button>
             </div>
             <div class="p-5 text-xs text-slate-500 border-t border-slate-800 flex justify-between items-center">
-                <span>v1.31</span>
+                <span>v1.32</span>
                 <button onclick="bloquearSistema()" class="text-slate-400 hover:text-white cursor-pointer" title="Bloquear Sistema"><i class="fa-solid fa-lock"></i> Sair</button>
             </div>
         </aside>
@@ -486,7 +486,7 @@
                             </div>
                             <div>
                                 <label class="block text-xs font-semibold text-slate-600 mb-1">Valor Total (R$)</label>
-                                <input type="number" step="0.01" id="tx-valor" oninput="atualizarPreviewParcelas(); recalcularRateioPorPercentual()" required placeholder="0.00" class="w-full border border-slate-200 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-emerald-500 outline-none">
+                                <input type="number" step="0.01" id="tx-valor" oninput="atualizarPreviewParcelas(); recalcularRateioPorPercentual('tx')" required placeholder="0.00" class="w-full border border-slate-200 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-emerald-500 outline-none">
                             </div>
                             <div>
                                 <label class="block text-xs font-semibold text-slate-600 mb-1">Banco</label>
@@ -502,9 +502,9 @@
                             </div>
                             <div>
                                 <label class="block text-xs font-semibold text-slate-600 mb-1">Responsável / Centro de Custo</label>
-                                <select id="tx-responsavel" onchange="aoMudarResponsavelPrincipal()" class="w-full border border-slate-200 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-emerald-500 outline-none bg-white disabled:opacity-60"></select>
+                                <select id="tx-responsavel" class="w-full border border-slate-200 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-emerald-500 outline-none bg-white disabled:opacity-60"></select>
                                 <label id="tx-rateio-toggle" class="flex items-center gap-2 mt-1.5 text-xs text-slate-600 cursor-pointer select-none">
-                                    <input type="checkbox" id="tx-rateio-ativo" onchange="alternarRateio()" class="w-4 h-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 cursor-pointer">
+                                    <input type="checkbox" id="tx-rateio-ativo" onchange="alternarRateio('tx')" class="w-4 h-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 cursor-pointer">
                                     <span><i class="fa-solid fa-people-arrows mr-1 text-emerald-600"></i>Ratear entre responsáveis</span>
                                 </label>
                             </div>
@@ -542,8 +542,8 @@
                                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
                                         <span class="text-xs font-semibold text-slate-700"><i class="fa-solid fa-people-arrows mr-1 text-emerald-600"></i>Rateio por responsável</span>
                                         <div class="flex flex-wrap gap-2">
-                                            <button type="button" onclick="dividirRateioIgualmente()" class="bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer"><i class="fa-solid fa-equals mr-1"></i>Dividir igualmente</button>
-                                            <button type="button" onclick="adicionarLinhaRateio()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer"><i class="fa-solid fa-plus mr-1"></i>Adicionar responsável</button>
+                                            <button type="button" onclick="dividirRateioIgualmente('tx')" class="bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer"><i class="fa-solid fa-equals mr-1"></i>Dividir igualmente</button>
+                                            <button type="button" onclick="adicionarLinhaRateio('tx')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer"><i class="fa-solid fa-plus mr-1"></i>Adicionar responsável</button>
                                         </div>
                                     </div>
                                     <div class="hidden sm:grid grid-cols-[1fr_6rem_8rem_2rem] gap-2 text-[11px] font-semibold text-slate-500 mb-1 px-0.5">
@@ -1054,7 +1054,7 @@
 
             <div>
                 <label class="block text-xs font-semibold text-slate-500 mb-1">Valor Projetado (R$)</label>
-                <input type="number" step="0.01" min="0" id="modal-proj-valor" class="w-full border border-slate-200 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
+                <input type="number" step="0.01" min="0" id="modal-proj-valor" oninput="recalcularRateioPorPercentual('proj')" class="w-full border border-slate-200 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
             </div>
 
             <div class="grid grid-cols-2 gap-3">
@@ -1066,9 +1066,27 @@
                     <label class="block text-xs font-semibold text-slate-500 mb-1" for="modal-proj-responsavel">Responsável</label>
                     <select id="modal-proj-responsavel" class="w-full border border-slate-200 rounded-lg p-2.5 text-sm outline-none bg-white focus:ring-2 focus:ring-indigo-500"></select>
                 </div>
+                <label id="proj-rateio-toggle" class="col-span-2 flex items-center gap-2 text-xs text-slate-600 cursor-pointer select-none">
+                    <input type="checkbox" id="proj-rateio-ativo" onchange="alternarRateio('proj')" class="w-4 h-4 accent-indigo-600 cursor-pointer">
+                    <span><i class="fa-solid fa-people-arrows mr-1 text-indigo-500"></i>Ratear entre responsáveis</span>
+                </label>
+                <div id="proj-rateio-painel" class="col-span-2" style="display:none;">
+                    <div class="border border-slate-200 rounded-lg p-3 bg-slate-50">
+                        <div class="flex flex-wrap gap-2 mb-2">
+                            <button type="button" onclick="dividirRateioIgualmente('proj')" class="bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer"><i class="fa-solid fa-equals mr-1"></i>Dividir igualmente</button>
+                            <button type="button" onclick="adicionarLinhaRateio('proj')" class="bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer"><i class="fa-solid fa-plus mr-1"></i>Adicionar responsável</button>
+                        </div>
+                        <div class="grid grid-cols-[1fr_4.5rem_6rem_1.5rem] gap-2 text-[11px] font-semibold text-slate-500 mb-1 px-0.5">
+                            <span>Responsável</span><span>%</span><span>Valor (R$)</span><span></span>
+                        </div>
+                        <div id="proj-rateio-linhas" class="space-y-2"></div>
+                        <p id="proj-rateio-resumo" class="text-[11px] mt-2"></p>
+                        <p class="text-[11px] text-slate-500 mt-1">A linha vira uma por responsável. Os percentuais valem também quando o valor do mês mudar.</p>
+                    </div>
+                </div>
                 <label id="modal-proj-div-todos-meses" class="col-span-2 flex items-start gap-2 text-xs text-slate-600 cursor-pointer">
                     <input type="checkbox" id="modal-proj-todos-meses" class="w-4 h-4 mt-0.5 accent-indigo-600 cursor-pointer">
-                    <span>Aplicar banco e responsável em todos os meses deste item recorrente</span>
+                    <span>Aplicar banco, responsável e rateio em todos os meses deste item recorrente</span>
                 </label>
             </div>
 
@@ -3179,96 +3197,117 @@
         }
 
         // Cria as parcelas [inicio .. parcelas-1] de um lançamento (valorTotal é dividido pelo nº de parcelas)
-        // ---------- Rateio por responsável ----------
-        function rateioAtivo() {
-            const chk = document.getElementById('tx-rateio-ativo');
-            return !!(chk && chk.checked && document.getElementById('tx-rateio-toggle').style.display !== 'none');
+        // ---------- Rateio por responsável (formulário de transação 'tx' e modal de projeção 'proj') ----------
+        const RATEIO_CAMPOS = {
+            tx: { valor: 'tx-valor', resp: 'tx-responsavel', grade: 'grid-cols-[1fr_5rem_7rem_2rem] sm:grid-cols-[1fr_6rem_8rem_2rem]', foco: 'focus:ring-emerald-500' },
+            proj: { valor: 'modal-proj-valor', resp: 'modal-proj-responsavel', grade: 'grid-cols-[1fr_4.5rem_6rem_1.5rem]', foco: 'focus:ring-indigo-500' }
+        };
+
+        function rateioAtivo(px) {
+            const chk = document.getElementById(`${px}-rateio-ativo`);
+            return !!(chk && chk.checked && document.getElementById(`${px}-rateio-toggle`).style.display !== 'none');
         }
 
-        function valorTotalForm() {
-            const v = parseFloat(document.getElementById('tx-valor').value);
+        function valorTotalRateio(px) {
+            const v = parseFloat(String(document.getElementById(RATEIO_CAMPOS[px].valor).value).replace(',', '.'));
             return isNaN(v) ? 0 : v;
         }
 
-        function linhasRateio() {
-            return [...document.querySelectorAll('#tx-rateio-linhas .rateio-linha')];
+        function linhasRateio(px) {
+            return [...document.querySelectorAll(`#${px}-rateio-linhas .rateio-linha`)];
         }
 
-        function adicionarLinhaRateio(responsavel, percentual) {
-            const cont = document.getElementById('tx-rateio-linhas');
-            const usados = linhasRateio().map(l => l.querySelector('.rateio-resp').value);
-            const sugestao = responsavel || db.responsaveis.find(r => !usados.includes(r)) || db.responsaveis[0];
+        function adicionarLinhaRateio(px, responsavel, percentual) {
+            const cfg = RATEIO_CAMPOS[px];
+            const cont = document.getElementById(`${px}-rateio-linhas`);
+            const usados = linhasRateio(px).map(l => l.querySelector('.rateio-resp').value);
+            const opcoes = [...db.responsaveis];
+            if (responsavel && !opcoes.includes(responsavel)) opcoes.push(responsavel);
+            const sugestao = responsavel || opcoes.find(r => !usados.includes(r)) || opcoes[0];
             const div = document.createElement('div');
-            div.className = 'rateio-linha grid grid-cols-[1fr_5rem_7rem_2rem] sm:grid-cols-[1fr_6rem_8rem_2rem] gap-2 items-center';
+            div.className = `rateio-linha grid ${cfg.grade} gap-2 items-center`;
+            const cls = `w-full border border-slate-200 rounded-lg p-2 text-sm outline-none bg-white focus:ring-2 ${cfg.foco}`;
             div.innerHTML = `
-                <select class="rateio-resp w-full border border-slate-200 rounded-lg p-2 text-sm outline-none bg-white focus:ring-2 focus:ring-emerald-500" onchange="atualizarResumoRateio()">
-                    ${db.responsaveis.map(r => `<option value="${escapeHtml(r)}">${escapeHtml(r)}</option>`).join('')}
+                <select class="rateio-resp ${cls}" onchange="atualizarResumoRateio('${px}')">
+                    ${opcoes.map(r => `<option value="${escapeHtml(r)}">${escapeHtml(r)}</option>`).join('')}
                 </select>
-                <input type="number" step="0.01" min="0" max="100" placeholder="%" class="rateio-pct w-full border border-slate-200 rounded-lg p-2 text-sm outline-none bg-white focus:ring-2 focus:ring-emerald-500" oninput="aoEditarPercentualRateio(this)">
-                <input type="number" step="0.01" min="0" placeholder="0,00" class="rateio-valor w-full border border-slate-200 rounded-lg p-2 text-sm outline-none bg-white focus:ring-2 focus:ring-emerald-500" oninput="aoEditarValorRateio(this)">
-                <button type="button" title="Remover" onclick="removerLinhaRateio(this)" class="text-rose-500 hover:text-rose-700 cursor-pointer"><i class="fa-solid fa-xmark"></i></button>`;
+                <input type="number" step="0.01" min="0" max="100" placeholder="%" class="rateio-pct ${cls}" oninput="aoEditarPercentualRateio('${px}', this)">
+                <input type="number" step="0.01" min="0" placeholder="0,00" class="rateio-valor ${cls}" oninput="aoEditarValorRateio('${px}', this)">
+                <button type="button" title="Remover" onclick="removerLinhaRateio('${px}', this)" class="text-rose-500 hover:text-rose-700 cursor-pointer"><i class="fa-solid fa-xmark"></i></button>`;
             div.querySelector('.rateio-resp').value = sugestao;
             cont.appendChild(div);
             if (percentual !== undefined) {
                 div.querySelector('.rateio-pct').value = percentual;
-                aoEditarPercentualRateio(div.querySelector('.rateio-pct'));
+                aoEditarPercentualRateio(px, div.querySelector('.rateio-pct'));
             } else {
-                atualizarResumoRateio();
+                atualizarResumoRateio(px);
             }
         }
 
-        function removerLinhaRateio(btn) {
-            if (linhasRateio().length <= 2) { alert('O rateio precisa de pelo menos 2 responsáveis. Para lançar para um só, desmarque "Ratear entre responsáveis".'); return; }
+        function removerLinhaRateio(px, btn) {
+            if (linhasRateio(px).length <= 2) { alert('O rateio precisa de pelo menos 2 responsáveis. Para um só, desmarque "Ratear entre responsáveis".'); return; }
             btn.closest('.rateio-linha').remove();
-            atualizarResumoRateio();
+            atualizarResumoRateio(px);
         }
 
-        function aoEditarPercentualRateio(input) {
+        function aoEditarPercentualRateio(px, input) {
             const linha = input.closest('.rateio-linha');
             const pct = parseFloat(input.value);
-            linha.querySelector('.rateio-valor').value = isNaN(pct) ? '' : (Math.round(valorTotalForm() * pct) / 100).toFixed(2);
-            atualizarResumoRateio();
+            linha.querySelector('.rateio-valor').value = isNaN(pct) ? '' : (Math.round(valorTotalRateio(px) * pct) / 100).toFixed(2);
+            atualizarResumoRateio(px);
         }
 
-        function aoEditarValorRateio(input) {
+        function aoEditarValorRateio(px, input) {
             const linha = input.closest('.rateio-linha');
             const v = parseFloat(input.value);
-            const total = valorTotalForm();
+            const total = valorTotalRateio(px);
             linha.querySelector('.rateio-pct').value = (!isNaN(v) && total > 0) ? (Math.round(v / total * 10000) / 100).toString() : '';
-            atualizarResumoRateio();
+            atualizarResumoRateio(px);
         }
 
-        function recalcularRateioPorPercentual() {
-            if (!rateioAtivo()) return;
-            linhasRateio().forEach(l => {
-                const pct = parseFloat(l.querySelector('.rateio-pct').value);
-                if (!isNaN(pct)) l.querySelector('.rateio-valor').value = (Math.round(valorTotalForm() * pct) / 100).toFixed(2);
+        // Valor total mudou: mantém os percentuais e recalcula os valores (o último fica com a diferença de centavos)
+        function recalcularRateioPorPercentual(px) {
+            if (!rateioAtivo(px)) return;
+            const linhas = linhasRateio(px);
+            const pcts = linhas.map(l => parseFloat(l.querySelector('.rateio-pct').value));
+            if (pcts.some(isNaN)) {
+                linhas.forEach((l, i) => { if (!isNaN(pcts[i])) l.querySelector('.rateio-valor').value = (Math.round(valorTotalRateio(px) * pcts[i]) / 100).toFixed(2); });
+            } else {
+                dividirCentavos(Math.round(valorTotalRateio(px) * 100), pcts).forEach((c, i) => { linhas[i].querySelector('.rateio-valor').value = (c / 100).toFixed(2); });
+            }
+            atualizarResumoRateio(px);
+        }
+
+        // Divide um total em centavos conforme os percentuais; a última parte absorve o arredondamento
+        function dividirCentavos(totalCent, percentuais) {
+            const somaPct = percentuais.reduce((s, p) => s + p, 0) || 1;
+            let acumulado = 0;
+            return percentuais.map((p, i) => {
+                if (i === percentuais.length - 1) return totalCent - acumulado;
+                const c = Math.round(totalCent * p / somaPct);
+                acumulado += c;
+                return c;
             });
-            atualizarResumoRateio();
         }
 
-        function dividirRateioIgualmente() {
-            const linhas = linhasRateio();
+        function dividirRateioIgualmente(px) {
+            const linhas = linhasRateio(px);
             if (!linhas.length) return;
-            const totalCent = Math.round(valorTotalForm() * 100);
             const n = linhas.length;
-            const baseCent = Math.floor(totalCent / n);
             const basePct = Math.floor(10000 / n) / 100;
+            const cents = dividirCentavos(Math.round(valorTotalRateio(px) * 100), linhas.map(() => 1));
             linhas.forEach((l, i) => {
-                const ultimo = i === n - 1;
-                const cent = ultimo ? totalCent - baseCent * (n - 1) : baseCent;
-                const pct = ultimo ? Math.round((100 - basePct * (n - 1)) * 100) / 100 : basePct;
-                l.querySelector('.rateio-valor').value = (cent / 100).toFixed(2);
-                l.querySelector('.rateio-pct').value = pct;
+                l.querySelector('.rateio-valor').value = (cents[i] / 100).toFixed(2);
+                l.querySelector('.rateio-pct').value = i === n - 1 ? Math.round((100 - basePct * (n - 1)) * 100) / 100 : basePct;
             });
-            atualizarResumoRateio();
+            atualizarResumoRateio(px);
         }
 
         // Retorna { partes: [{responsavel, valor, percentual}], erro }
-        function lerRateio() {
-            const total = valorTotalForm();
+        function lerRateio(px) {
+            const total = valorTotalRateio(px);
             const totalCent = Math.round(total * 100);
-            const partes = linhasRateio().map(l => ({
+            const partes = linhasRateio(px).map(l => ({
                 responsavel: l.querySelector('.rateio-resp').value,
                 valorCent: Math.round((parseFloat(l.querySelector('.rateio-valor').value) || 0) * 100)
             }));
@@ -3288,11 +3327,11 @@
             };
         }
 
-        function atualizarResumoRateio() {
-            const el = document.getElementById('tx-rateio-resumo');
-            if (!el || !rateioAtivo()) return;
-            const total = valorTotalForm();
-            const somaCent = linhasRateio().reduce((s, l) => s + Math.round((parseFloat(l.querySelector('.rateio-valor').value) || 0) * 100), 0);
+        function atualizarResumoRateio(px) {
+            const el = document.getElementById(`${px}-rateio-resumo`);
+            if (!el || !rateioAtivo(px)) return;
+            const total = valorTotalRateio(px);
+            const somaCent = linhasRateio(px).reduce((s, l) => s + Math.round((parseFloat(l.querySelector('.rateio-valor').value) || 0) * 100), 0);
             const difCent = Math.round(total * 100) - somaCent;
             if (difCent === 0 && somaCent > 0) {
                 el.className = 'text-[11px] mt-2 text-emerald-700 font-semibold';
@@ -3302,34 +3341,39 @@
                 el.textContent = `Rateado ${formatarMoeda(somaCent / 100)} de ${formatarMoeda(total)} — ` +
                     (difCent > 0 ? `faltam ${formatarMoeda(difCent / 100)}` : `sobram ${formatarMoeda(-difCent / 100)}`);
             }
-            const primeira = linhasRateio()[0];
-            if (primeira) document.getElementById('tx-responsavel').value = primeira.querySelector('.rateio-resp').value;
-        }
-
-        function aoMudarResponsavelPrincipal() {
-            // sem efeito quando o rateio está ligado (o select fica desabilitado)
-        }
-
-        function alternarRateio() {
-            const ativo = rateioAtivo();
-            const painel = document.getElementById('tx-rateio-painel');
-            const selResp = document.getElementById('tx-responsavel');
-            painel.style.display = ativo ? 'block' : 'none';
-            selResp.disabled = ativo;
-            document.getElementById('tx-rateio-linhas').innerHTML = '';
-            if (ativo) {
-                const principal = selResp.value || db.responsaveis[0];
-                adicionarLinhaRateio(principal);
-                adicionarLinhaRateio();
-                dividirRateioIgualmente();
+            const primeira = linhasRateio(px)[0];
+            const sel = document.getElementById(RATEIO_CAMPOS[px].resp);
+            if (primeira && sel) {
+                const v = primeira.querySelector('.rateio-resp').value;
+                if (![...sel.options].some(o => o.value === v)) sel.insertAdjacentHTML('beforeend', `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`);
+                sel.value = v;
             }
         }
 
-        function resetarRateio(permitido = true) {
-            const chk = document.getElementById('tx-rateio-ativo');
-            chk.checked = false;
-            document.getElementById('tx-rateio-toggle').style.display = permitido ? 'flex' : 'none';
-            alternarRateio();
+        // partesIniciais: [{responsavel, percentual}] para reabrir um rateio salvo
+        function alternarRateio(px, partesIniciais) {
+            const ativo = rateioAtivo(px);
+            const painel = document.getElementById(`${px}-rateio-painel`);
+            const selResp = document.getElementById(RATEIO_CAMPOS[px].resp);
+            painel.style.display = ativo ? 'block' : 'none';
+            selResp.disabled = ativo;
+            document.getElementById(`${px}-rateio-linhas`).innerHTML = '';
+            if (!ativo) return;
+            if (partesIniciais && partesIniciais.length >= 2) {
+                partesIniciais.forEach(pt => adicionarLinhaRateio(px, pt.responsavel, pt.percentual));
+                recalcularRateioPorPercentual(px);
+            } else {
+                adicionarLinhaRateio(px, selResp.value || db.responsaveis[0]);
+                adicionarLinhaRateio(px);
+                dividirRateioIgualmente(px);
+            }
+        }
+
+        function resetarRateio(px, permitido = true, partesIniciais = null) {
+            const chk = document.getElementById(`${px}-rateio-ativo`);
+            chk.checked = !!(permitido && partesIniciais && partesIniciais.length >= 2);
+            document.getElementById(`${px}-rateio-toggle`).style.display = permitido ? 'flex' : 'none';
+            alternarRateio(px, partesIniciais);
         }
 
         function criarTransacoes(d, inicio = 0) {
@@ -3403,9 +3447,9 @@
             };
 
             let rateio = null;
-            if (rateioAtivo()) {
+            if (rateioAtivo('tx')) {
                 if (!(dados.valorTotal > 0)) { alert('Informe o valor total antes de fazer o rateio.'); return; }
-                rateio = lerRateio();
+                rateio = lerRateio('tx');
                 if (rateio.erro) { alert(rateio.erro); return; }
                 rateio = rateio.partes;
             }
@@ -3486,7 +3530,7 @@
                 atualizarCategoriasSelect();
                 atualizarPreviewParcelas();
                 resetarCupom('tx');
-                resetarRateio();
+                resetarRateio('tx');
             }
             limparCuponsOrfaos([cupomAnterior]);
             saveData();
@@ -3521,7 +3565,7 @@
                 atualizarCampoCompetencia('tx', true);
             }
             resetarCupom('tx', tx.cupom && tx.cupom.docId ? tx.cupom : null);
-            resetarRateio(!tx.rateioId); // parte de um rateio é editada individualmente
+            resetarRateio('tx', !tx.rateioId); // parte de um rateio é editada individualmente
 
             document.getElementById('form-title').innerText = 'Editar Transação';
             document.getElementById('btn-salvar-tx').innerText = 'Atualizar Transação';
@@ -3543,7 +3587,7 @@
             atualizarCategoriasSelect();
             configurarCampoParcelas(false, false);
             resetarCupom('tx');
-            resetarRateio();
+            resetarRateio('tx');
         }
 
         function excluirTransacao(id) {
@@ -4205,6 +4249,52 @@
             return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
         }
 
+        // Rateio de um item recorrente a partir do lançamento mais recente (partes com o mesmo rateioId)
+        function rateioDosLancamentos(transacoes, ultimaTx) {
+            if (!ultimaTx || !ultimaTx.rateioId) return null;
+            const porResp = {};
+            transacoes.filter(tx => tx.rateioId === ultimaTx.rateioId).forEach(tx => {
+                const r = tx.responsavel || 'Geral';
+                porResp[r] = (porResp[r] || 0) + (Number(tx.valor) || 0);
+            });
+            const total = Object.values(porResp).reduce((s, v) => s + v, 0);
+            const partes = Object.entries(porResp).map(([responsavel, v]) => ({ responsavel, percentual: total ? Math.round(v / total * 10000) / 100 : 0 }));
+            return partes.length >= 2 && total > 0 ? partes : null;
+        }
+
+        function rateioDaProjecao(p) {
+            const mapa = db.projecoesRateios || {};
+            const chaveTodos = p.idChave ? `*_${p.idChave}` : null;
+            const salvo = mapa[p.chaveCustom] ?? (chaveTodos ? mapa[chaveTodos] : undefined);
+            if (salvo !== undefined) return Array.isArray(salvo) && salvo.length >= 2 ? salvo : null; // [] = sem rateio
+            return p.rateioLancamento || null;
+        }
+
+        function expandirRateiosProjecao(lista) {
+            const saida = [];
+            lista.forEach(p => {
+                const partes = rateioDaProjecao(p);
+                if (!partes) { saida.push(p); return; }
+                const pcts = partes.map(pt => Number(pt.percentual) || 0);
+                const proj = dividirCentavos(Math.round(p.valorProjetado * 100), pcts);
+                const base = dividirCentavos(Math.round(p.valorBase * 100), pcts);
+                partes.forEach((pt, i) => {
+                    saida.push({
+                        ...p,
+                        chaveCustom: `${p.chaveCustom}::rateio::${pt.responsavel}`,
+                        chavePai: p.chaveCustom,
+                        linhaPai: p,
+                        responsavel: pt.responsavel,
+                        rateioPercentual: pcts[i],
+                        valorProjetado: proj[i] / 100,
+                        valorBase: base[i] / 100,
+                        detalhe: `Rateio ${pcts[i].toLocaleString('pt-BR')}% · ${pt.responsavel}${p.detalhe ? ' · ' + p.detalhe : ''}`
+                    });
+                });
+            });
+            return saida;
+        }
+
         function processarMenuProjecoes() {
             const tbodyProjecoes = document.getElementById('tabela-projecoes-body');
             
@@ -4271,10 +4361,12 @@
                     let mesRef = String(dRef.getMonth() + 1).padStart(2, '0');
                     let periodoStr = `${anoRef}-${mesRef}`;
 
+                    const gruposContados = new Set(); // partes de um mesmo rateio contam como um lançamento só
                     item.transacoes.forEach(tx => {
                         if (tx.data && mesFaturaDaCompra(tx) === periodoStr) { // pela competência (não pela data)
                             somaValores3M += tx.valor;
-                            mesesContados++;
+                            const grupo = tx.rateioId ? `r_${tx.rateioId}` : `t_${tx.id}`;
+                            if (!gruposContados.has(grupo)) { gruposContados.add(grupo); mesesContados++; }
                         }
                     });
                 }
@@ -4283,7 +4375,10 @@
                 if (mesesContados > 0) {
                     media3M = somaValores3M / Math.min(mesesContados, 3);
                 } else if (item.transacoes.length > 0) {
-                    media3M = item.transacoes[item.transacoes.length - 1].valor;
+                    const ultimaLancada = item.transacoes[item.transacoes.length - 1];
+                    media3M = ultimaLancada.rateioId
+                        ? item.transacoes.filter(tx => tx.rateioId === ultimaLancada.rateioId).reduce((s, tx) => s + (Number(tx.valor) || 0), 0)
+                        : ultimaLancada.valor;
                 }
 
                 const periodicidade = (db.projecoesPeriodicidade && db.projecoesPeriodicidade[item.idChave]) || 'mensal';
@@ -4293,6 +4388,7 @@
                 // tenha sido marcado como "não recorrente" (ex.: último salário recebido antes de encerrar o vínculo).
                 const ultimaTx = item.transacoes.reduce((max, tx) => (!max || tx.data > max.data) ? tx : max, null);
                 const recorrenteAtiva = !ultimaTx || ultimaTx.recorrente !== false;
+                const rateioDoLancamento = rateioDosLancamentos(item.transacoes, ultimaTx);
 
                 // Lançamentos reais deste item cuja competência é o mês atual ou um mês futuro
                 // (no cartão, conforme a virada): nesses meses a projeção usa o valor real lançado em vez da média.
@@ -4350,7 +4446,8 @@
                             valorProjetado: valorFinal,
                             chaveCustom: chaveCustom,
                             idChave: item.idChave,
-                            periodicidade: periodicidade
+                            periodicidade: periodicidade,
+                            rateioLancamento: rateioDoLancamento
                         });
                     }
                 }
@@ -4458,6 +4555,10 @@
                 if (banco) p.banco = banco;
                 if (resp) p.responsavel = resp;
             });
+
+            // Rateio por responsável: cada linha rateada vira uma linha por responsável
+            // (o rateio do mês vale mais que o de "todos os meses", que vale mais que o vindo dos lançamentos)
+            listaProjecoesCalculada = expandirRateiosProjecao(listaProjecoesCalculada);
 
             // Aplicar Ordenação CRESCENTE por mês de projeção (dataOrdenacao)
             listaProjecoesCalculada.sort((a, b) => a.dataOrdenacao.localeCompare(b.dataOrdenacao));
@@ -4825,8 +4926,10 @@
         }
 
         function editarProjecao(chaveCustom) {
-            const p = window.mapaProjecoesAtual ? window.mapaProjecoesAtual[chaveCustom] : null;
+            let p = window.mapaProjecoesAtual ? window.mapaProjecoesAtual[chaveCustom] : null;
             if (!p) return;
+            if (p.linhaPai) { p = p.linhaPai; chaveCustom = p.chaveCustom; } // parte de rateio: edita a linha inteira
+            window.projecaoEmEdicao = p;
 
             document.getElementById('modal-proj-chave').value = chaveCustom;
             document.getElementById('modal-proj-idchave').value = p.idChave || '';
@@ -4857,6 +4960,7 @@
             document.getElementById('modal-proj-div-todos-meses').classList.toggle('hidden', !ehRecorrente);
             document.getElementById('modal-proj-div-todos-meses').classList.toggle('flex', ehRecorrente);
             document.getElementById('modal-proj-todos-meses').checked = ehRecorrente;
+            resetarRateio('proj', true, rateioDaProjecao(p));
 
             const divPeriodicidade = document.getElementById('modal-proj-div-periodicidade');
             if (p.origem === 'recorrente' && p.idChave) {
@@ -4873,6 +4977,7 @@
         }
 
         function fecharModalProjecao() {
+            window.projecaoEmEdicao = null;
             const modal = document.getElementById('modal-editar-projecao');
             modal.classList.add('hidden');
             modal.classList.remove('flex');
@@ -4885,6 +4990,12 @@
 
         function salvarModalProjecao() {
             const chaveCustom = document.getElementById('modal-proj-chave').value;
+            let partesRateio = null;
+            if (rateioAtivo('proj')) {
+                const r = lerRateio('proj');
+                if (r.erro) { alert(r.erro); return; }
+                partesRateio = r.partes.map(pt => ({ responsavel: pt.responsavel, percentual: pt.percentual }));
+            }
             const idChave = document.getElementById('modal-proj-idchave').value;
             const novaDescricao = document.getElementById('modal-proj-descricao').value.trim();
             const novoValorStr = document.getElementById('modal-proj-valor').value;
@@ -4919,7 +5030,9 @@
             // Banco e responsável: grava só se mudou em relação ao que a linha mostrava
             if (!db.projecoesBancosEditados) db.projecoesBancosEditados = {};
             if (!db.projecoesResponsaveisEditados) db.projecoesResponsaveisEditados = {};
-            const linha = window.mapaProjecoesAtual ? window.mapaProjecoesAtual[chaveCustom] : null;
+            const linha = window.projecaoEmEdicao && window.projecaoEmEdicao.chaveCustom === chaveCustom
+                ? window.projecaoEmEdicao
+                : (window.mapaProjecoesAtual ? window.mapaProjecoesAtual[chaveCustom] : null);
             const novoBanco = document.getElementById('modal-proj-banco').value;
             const novoResp = document.getElementById('modal-proj-responsavel').value;
             const todosMeses = idChave && document.getElementById('modal-proj-todos-meses').checked;
@@ -4934,7 +5047,21 @@
                 }
             };
             gravar(db.projecoesBancosEditados, novoBanco, linha ? linha.banco : null);
-            gravar(db.projecoesResponsaveisEditados, novoResp, linha ? (linha.responsavel || 'Geral') : null);
+            if (!partesRateio) gravar(db.projecoesResponsaveisEditados, novoResp, linha ? (linha.responsavel || 'Geral') : null);
+
+            // Rateio: grava só se mudou ([] desliga um rateio herdado dos lançamentos ou de "todos os meses")
+            if (!db.projecoesRateios) db.projecoesRateios = {};
+            const rateioAntes = linha ? rateioDaProjecao(linha) : null;
+            const normalizar = r => JSON.stringify((r || []).map(pt => [pt.responsavel, Number(pt.percentual)]));
+            const rateioNovo = partesRateio || [];
+            if (normalizar(rateioNovo) !== normalizar(rateioAntes)) {
+                if (todosMeses) {
+                    db.projecoesRateios[`*_${idChave}`] = rateioNovo;
+                    Object.keys(db.projecoesRateios).forEach(k => { if (k !== `*_${idChave}` && k.endsWith(`_${idChave}`)) delete db.projecoesRateios[k]; });
+                } else {
+                    db.projecoesRateios[chaveCustom] = rateioNovo;
+                }
+            }
 
             const divPeriodicidade = document.getElementById('modal-proj-div-periodicidade');
             if (!divPeriodicidade.classList.contains('hidden') && idChave) {
