@@ -95,6 +95,27 @@
 
 
         /* =================== TEMA ESCURO =================== */
+        /* Menu lateral retrátil (desktop) */
+        #menu-lateral { width: 16rem; transition: width .2s ease; }
+        #menu-lateral.menu-recolhido { width: 4.75rem; }
+        #menu-lateral .rotulo-menu { white-space: nowrap; }
+        #menu-lateral.menu-recolhido .rotulo-menu { display: none; }
+        #menu-lateral.menu-recolhido .menu-topo { padding-left: .75rem; padding-right: .75rem; }
+        #menu-lateral.menu-recolhido .menu-logo { justify-content: center; }
+        #menu-lateral.menu-recolhido nav button,
+        #menu-lateral.menu-recolhido #menu-instalar-app { justify-content: center; padding-left: 0; padding-right: 0; }
+        #menu-lateral.menu-recolhido .menu-rodape { flex-direction: column; gap: .5rem; padding-left: .5rem; padding-right: .5rem; }
+        #btn-recolher-menu {
+            position: absolute; top: 50%; right: -0.85rem; transform: translateY(-50%);
+            width: 1.7rem; height: 3rem; border-radius: 9999px;
+            display: flex; align-items: center; justify-content: center;
+            background: #0f172a; color: #cbd5e1; border: 1px solid #334155;
+            box-shadow: 0 2px 6px rgba(0,0,0,.25); cursor: pointer; font-size: .7rem;
+            transition: background .15s, color .15s;
+        }
+        #btn-recolher-menu:hover { background: #059669; color: #fff; border-color: #059669; }
+        #btn-recolher-menu i { transition: transform .2s ease; }
+        #menu-lateral.menu-recolhido #btn-recolher-menu i { transform: rotate(180deg); }
         html.dark { color-scheme: dark; }
         html.dark body { background-color: #0b1220; color: #e2e8f0; }
 
@@ -200,7 +221,7 @@
         // Dispara o carregamento inicial assim que o Firebase conectar
         window.carregarDadosFirestore();
     </script>
-<link rel="manifest" href="./manifest.webmanifest?v=1.32">
+<link rel="manifest" href="./manifest.webmanifest?v=1.33">
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
 <link rel="apple-touch-icon" href="./icons/icon-192.png">
 </head>
@@ -225,7 +246,7 @@
                 </div>
             </div>
             <div class="p-5 text-xs text-slate-500 border-t border-slate-800">
-                Controle Financeiro v1.32 (Firebase)
+                Controle Financeiro v1.33 (Firebase)
             </div>
         </div>
 
@@ -304,43 +325,65 @@
 
     <div class="flex altura-tela overflow-hidden">
         <!-- Sidebar (Apenas Desktop) -->
-        <aside class="w-64 bg-slate-900 text-white hidden md:flex flex-col justify-between">
-            <div class="p-5">
-                <div class="flex items-center space-x-3 mb-8">
+        <aside id="menu-lateral" class="relative z-40 flex-shrink-0 bg-slate-900 text-white hidden md:flex flex-col justify-between">
+            <button type="button" id="btn-recolher-menu" onclick="alternarMenuLateral()" title="Recolher menu" aria-label="Recolher menu" aria-expanded="true" aria-controls="menu-lateral"><i class="fa-solid fa-chevron-left"></i></button>
+            <div class="menu-topo p-5">
+                <div class="menu-logo flex items-center space-x-3 mb-8">
                     <div class="bg-emerald-500 p-2 rounded-lg text-white">
                         <i class="fa-solid fa-wallet text-xl"></i>
                     </div>
-                    <span class="text-lg font-bold tracking-wide">FinançasApp</span>
+                    <span class="rotulo-menu text-lg font-bold tracking-wide">FinançasApp</span>
                 </div>
                 <nav class="space-y-2">
-                    <button onclick="switchTab('dashboard')" id="btn-dashboard" class="w-full flex items-center space-x-3 px-4 py-2.5 rounded-lg bg-emerald-600 text-white transition cursor-pointer">
-                        <i class="fa-solid fa-chart-pie w-5"></i> <span>Dashboard</span>
+                    <button onclick="switchTab('dashboard')" id="btn-dashboard" title="Dashboard" class="w-full flex items-center space-x-3 px-4 py-2.5 rounded-lg bg-emerald-600 text-white transition cursor-pointer">
+                        <i class="fa-solid fa-chart-pie w-5"></i> <span class="rotulo-menu">Dashboard</span>
                     </button>
-                    <button onclick="switchTab('transacoes')" id="btn-transacoes" class="w-full flex items-center space-x-3 px-4 py-2.5 rounded-lg hover:bg-slate-800 text-slate-300 transition cursor-pointer">
-                        <i class="fa-solid fa-exchange-alt w-5"></i> <span>Transações</span>
+                    <button onclick="switchTab('transacoes')" id="btn-transacoes" title="Transações" class="w-full flex items-center space-x-3 px-4 py-2.5 rounded-lg hover:bg-slate-800 text-slate-300 transition cursor-pointer">
+                        <i class="fa-solid fa-exchange-alt w-5"></i> <span class="rotulo-menu">Transações</span>
                     </button>
-                    <button onclick="switchTab('parcelados')" id="btn-parcelados" class="w-full flex items-center space-x-3 px-4 py-2.5 rounded-lg hover:bg-slate-800 text-slate-300 transition cursor-pointer">
-                        <i class="fa-solid fa-calendar-check w-5"></i> <span>Parcelados</span>
+                    <button onclick="switchTab('parcelados')" id="btn-parcelados" title="Parcelados" class="w-full flex items-center space-x-3 px-4 py-2.5 rounded-lg hover:bg-slate-800 text-slate-300 transition cursor-pointer">
+                        <i class="fa-solid fa-calendar-check w-5"></i> <span class="rotulo-menu">Parcelados</span>
                     </button>
-                    <button onclick="switchTab('projecoes')" id="btn-projecoes" class="w-full flex items-center space-x-3 px-4 py-2.5 rounded-lg hover:bg-slate-800 text-slate-300 transition cursor-pointer">
-                        <i class="fa-solid fa-chart-line w-5"></i> <span>Projeções</span>
+                    <button onclick="switchTab('projecoes')" id="btn-projecoes" title="Projeções" class="w-full flex items-center space-x-3 px-4 py-2.5 rounded-lg hover:bg-slate-800 text-slate-300 transition cursor-pointer">
+                        <i class="fa-solid fa-chart-line w-5"></i> <span class="rotulo-menu">Projeções</span>
                     </button>
-                    <button onclick="switchTab('cadastros')" id="btn-cadastros" class="w-full flex items-center space-x-3 px-4 py-2.5 rounded-lg hover:bg-slate-800 text-slate-300 transition cursor-pointer">
-                        <i class="fa-solid fa-gear w-5"></i> <span>Cadastros</span>
+                    <button onclick="switchTab('cadastros')" id="btn-cadastros" title="Cadastros" class="w-full flex items-center space-x-3 px-4 py-2.5 rounded-lg hover:bg-slate-800 text-slate-300 transition cursor-pointer">
+                        <i class="fa-solid fa-gear w-5"></i> <span class="rotulo-menu">Cadastros</span>
                     </button>
-                    <button onclick="switchTab('senha')" id="btn-senha" class="w-full flex items-center space-x-3 px-4 py-2.5 rounded-lg hover:bg-slate-800 text-slate-300 transition cursor-pointer">
-                        <i class="fa-solid fa-key w-5"></i> <span>Alterar Senha</span>
+                    <button onclick="switchTab('senha')" id="btn-senha" title="Alterar Senha" class="w-full flex items-center space-x-3 px-4 py-2.5 rounded-lg hover:bg-slate-800 text-slate-300 transition cursor-pointer">
+                        <i class="fa-solid fa-key w-5"></i> <span class="rotulo-menu">Alterar Senha</span>
                     </button>
                 </nav>
                 <button type="button" id="menu-instalar-app" onclick="instalarAppComputador()" class="so-navegador w-full mt-6 flex items-center space-x-3 px-4 py-2.5 rounded-lg border border-emerald-500/40 text-emerald-300 hover:bg-slate-800 transition cursor-pointer" title="Instalar o FinançasApp no computador (Windows ou Linux)">
-                    <i class="fa-solid fa-desktop w-5"></i> <span>Instalar app no PC</span>
+                    <i class="fa-solid fa-desktop w-5"></i> <span class="rotulo-menu">Instalar app no PC</span>
                 </button>
             </div>
-            <div class="p-5 text-xs text-slate-500 border-t border-slate-800 flex justify-between items-center">
-                <span>v1.32</span>
-                <button onclick="bloquearSistema()" class="text-slate-400 hover:text-white cursor-pointer" title="Bloquear Sistema"><i class="fa-solid fa-lock"></i> Sair</button>
+            <div class="menu-rodape p-5 text-xs text-slate-500 border-t border-slate-800 flex justify-between items-center">
+                <span>v1.33</span>
+                <button onclick="bloquearSistema()" class="text-slate-400 hover:text-white cursor-pointer" title="Bloquear Sistema"><i class="fa-solid fa-lock"></i><span class="rotulo-menu"> Sair</span></button>
             </div>
         </aside>
+        <script>
+            // Aplica o estado salvo do menu antes da primeira pintura (evita o menu "piscar")
+            try { if (localStorage.getItem('financasapp:menu-recolhido') === '1') document.getElementById('menu-lateral').classList.add('menu-recolhido'); } catch (e) {}
+            function alternarMenuLateral() {
+                const menu = document.getElementById('menu-lateral');
+                const recolhido = menu.classList.toggle('menu-recolhido');
+                const btn = document.getElementById('btn-recolher-menu');
+                btn.title = recolhido ? 'Expandir menu' : 'Recolher menu';
+                btn.setAttribute('aria-label', btn.title);
+                btn.setAttribute('aria-expanded', recolhido ? 'false' : 'true');
+                try { localStorage.setItem('financasapp:menu-recolhido', recolhido ? '1' : '0'); } catch (e) {}
+                setTimeout(() => window.dispatchEvent(new Event('resize')), 220); // gráficos se ajustam à nova largura
+            }
+            (function () {
+                const recolhido = document.getElementById('menu-lateral').classList.contains('menu-recolhido');
+                const btn = document.getElementById('btn-recolher-menu');
+                btn.title = recolhido ? 'Expandir menu' : 'Recolher menu';
+                btn.setAttribute('aria-label', btn.title);
+                btn.setAttribute('aria-expanded', recolhido ? 'false' : 'true');
+            })();
+        </script>
 
         <!-- Main Content -->
         <main id="area-principal" class="flex-1 flex flex-col h-full overflow-y-auto min-w-0">
