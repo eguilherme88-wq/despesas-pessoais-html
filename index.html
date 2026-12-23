@@ -221,7 +221,7 @@
         // Dispara o carregamento inicial assim que o Firebase conectar
         window.carregarDadosFirestore();
     </script>
-<link rel="manifest" href="./manifest.webmanifest?v=1.34">
+<link rel="manifest" href="./manifest.webmanifest?v=1.35">
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
 <link rel="apple-touch-icon" href="./icons/icon-192.png">
 </head>
@@ -246,7 +246,7 @@
                 </div>
             </div>
             <div class="p-5 text-xs text-slate-500 border-t border-slate-800">
-                Controle Financeiro v1.34 (Firebase)
+                Controle Financeiro v1.35 (Firebase)
             </div>
         </div>
 
@@ -359,7 +359,7 @@
                 </button>
             </div>
             <div class="menu-rodape p-5 text-xs text-slate-500 border-t border-slate-800 flex justify-between items-center">
-                <span>v1.34</span>
+                <span>v1.35</span>
                 <button onclick="bloquearSistema()" class="text-slate-400 hover:text-white cursor-pointer" title="Bloquear Sistema"><i class="fa-solid fa-lock"></i><span class="rotulo-menu"> Sair</span></button>
             </div>
         </aside>
@@ -1295,6 +1295,20 @@
                 </div>
             </div>
             <div id="cupom-corpo" class="p-4 overflow-auto min-h-0 flex-1 flex items-center justify-center"></div>
+        </div>
+    </div>
+
+    <!-- MODAL: Visualizar PDF antes de baixar -->
+    <div id="modal-pdf" class="modal-fundo fixed inset-0 z-[75] hidden items-center justify-center bg-slate-900/60 p-4" onclick="if (event.target === this) fecharModalPDF()" role="dialog" aria-modal="true" aria-labelledby="pdf-titulo">
+        <div class="modal-caixa bg-white rounded-2xl shadow-xl w-full max-w-6xl flex flex-col">
+            <div class="flex justify-between items-center gap-3 p-4 border-b border-slate-100">
+                <h3 class="text-base font-bold text-slate-800 truncate min-w-0"><i class="fa-solid fa-file-pdf mr-2 text-emerald-600"></i><span id="pdf-titulo">Visualizar PDF</span></h3>
+                <div class="flex items-center gap-3 flex-shrink-0">
+                    <button type="button" id="pdf-baixar" onclick="baixarPDFVisualizado()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer"><i class="fa-solid fa-download mr-1"></i>Baixar PDF</button>
+                    <button type="button" onclick="fecharModalPDF()" class="text-slate-400 hover:text-slate-600 cursor-pointer" aria-label="Fechar"><i class="fa-solid fa-xmark text-lg"></i></button>
+                </div>
+            </div>
+            <div id="pdf-corpo" onclick="alternarZoomPDF(event)" class="p-4 overflow-auto min-h-0" style="flex: 0 1 78vh; height: 78vh"></div>
         </div>
     </div>
 
@@ -2332,6 +2346,101 @@
             return total;
         }
 
+        // ---------- Visualização do PDF antes de baixar ----------
+        // Computador: visualizador do próprio navegador (zoom, páginas, impressão).
+        // Celular: o navegador não mostra PDF embutido, então as páginas são desenhadas com o PDF.js.
+        const PDFJS_BASE = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+        let _pdfAberto = null; // { doc, nome, url }
+        let _pdfJsPromessa = null;
+
+        function carregarPdfJs() {
+            if (!_pdfJsPromessa) {
+                _pdfJsPromessa = new Promise((resolve, reject) => {
+                    const script = document.createElement('script');
+                    script.src = PDFJS_BASE + 'pdf.min.js';
+                    script.onload = () => {
+                        window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_BASE + 'pdf.worker.min.js';
+                        resolve(window.pdfjsLib);
+                    };
+                    script.onerror = () => { script.remove(); _pdfJsPromessa = null; reject(new Error('sem conexão')); };
+                    document.head.appendChild(script);
+                });
+            }
+            return _pdfJsPromessa;
+        }
+
+        async function visualizarPDF(doc, nome, titulo) {
+            fecharModalPDF();
+            doc.setProperties({ title: titulo });
+            const atual = _pdfAberto = { doc, nome, url: URL.createObjectURL(doc.output('blob')) };
+            document.getElementById('pdf-titulo').textContent = titulo;
+            const corpo = document.getElementById('pdf-corpo');
+            const m = document.getElementById('modal-pdf');
+            m.classList.remove('hidden'); m.classList.add('flex');
+            document.getElementById('pdf-baixar').focus();
+
+            if (!toqueEhPrincipal() && navigator.pdfViewerEnabled !== false) {
+                corpo.innerHTML = `<iframe src="${atual.url}" title="Visualização do PDF" class="w-full h-full rounded-lg border border-slate-200 bg-white"></iframe>`;
+                return;
+            }
+
+            corpo.innerHTML = '<p class="text-sm text-slate-500 py-10 text-center"><i class="fa-solid fa-spinner fa-spin mr-2"></i>Carregando visualização...</p>';
+            let tarefa = null;
+            try {
+                const pdfjs = await carregarPdfJs();
+                if (_pdfAberto !== atual) return;
+                tarefa = pdfjs.getDocument({ data: doc.output('arraybuffer') });
+                const pdf = await tarefa.promise;
+                for (let i = 1; i <= pdf.numPages; i++) {
+                    const pagina = await pdf.getPage(i);
+                    if (_pdfAberto !== atual) return; // fechou enquanto carregava
+                    const viewport = pagina.getViewport({ scale: pdf.numPages > 15 ? 1.2 : 2 });
+                    const canvas = document.createElement('canvas');
+                    canvas.width = viewport.width;
+                    canvas.height = viewport.height;
+                    canvas.className = 'h-auto max-w-none rounded-lg border border-slate-200 bg-white mb-3';
+                    canvas.style.width = '100%';
+                    canvas.setAttribute('role', 'img');
+                    canvas.setAttribute('aria-label', `Página ${i} de ${pdf.numPages}`);
+                    await pagina.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
+                    if (_pdfAberto !== atual) return;
+                    if (i === 1) corpo.innerHTML = '<p class="text-[11px] text-slate-500 mb-2 text-center">Toque na página para ampliar ou reduzir.</p>';
+                    corpo.appendChild(canvas);
+                }
+            } catch (erro) {
+                console.error('Falha ao visualizar o PDF:', erro);
+                if (_pdfAberto === atual) corpo.innerHTML = '<p class="text-sm text-rose-600 py-10 text-center"><i class="fa-solid fa-triangle-exclamation mr-2"></i>Não foi possível mostrar a visualização. Você ainda pode baixar o PDF pelo botão acima.</p>';
+            } finally {
+                if (tarefa) tarefa.destroy();
+            }
+        }
+
+        // Celular: tocar na página amplia todas (arraste para mover); tocar de novo volta ao normal
+        function alternarZoomPDF(evento) {
+            const canvas = evento.target.closest('canvas');
+            if (!canvas) return;
+            const corpo = document.getElementById('pdf-corpo');
+            const r = canvas.getBoundingClientRect();
+            const px = (evento.clientX - r.left) / r.width, py = (evento.clientY - r.top) / r.height;
+            const nova = canvas.style.width === '100%' ? '250%' : '100%';
+            corpo.querySelectorAll('canvas').forEach(c => { c.style.width = nova; });
+            // Mantém o ponto tocado no mesmo lugar da tela
+            const n = canvas.getBoundingClientRect();
+            corpo.scrollLeft += n.left + px * n.width - evento.clientX;
+            corpo.scrollTop += n.top + py * n.height - evento.clientY;
+        }
+
+        function baixarPDFVisualizado() {
+            if (_pdfAberto) _pdfAberto.doc.save(_pdfAberto.nome);
+        }
+
+        function fecharModalPDF() {
+            const m = document.getElementById('modal-pdf');
+            m.classList.add('hidden'); m.classList.remove('flex');
+            document.getElementById('pdf-corpo').innerHTML = '';
+            if (_pdfAberto) { URL.revokeObjectURL(_pdfAberto.url); _pdfAberto = null; }
+        }
+
         function gerarPDFTransacoes() {
             if (!window.jspdf) {
                 alert('A biblioteca de geração de PDF ainda está carregando. Aguarde alguns segundos e tente novamente.');
@@ -2581,7 +2690,7 @@
             desenharResumo('Total por Categoria', 'Categoria', agruparTotais(t => t.categoria));
 
             const nomeArquivo = `historico_transacoes_${new Date().toISOString().slice(0, 10)}.pdf`;
-            doc.save(nomeArquivo);
+            visualizarPDF(doc, nomeArquivo, 'Histórico de Transações');
         }
 
 
@@ -2867,7 +2976,7 @@
                 doc.text(`Página ${i} de ${totalPaginas}`, larguraPagina - margem, alturaPagina - 20, { align: 'right' });
             }
 
-            doc.save(`projecoes_${new Date().toISOString().slice(0, 10)}.pdf`);
+            visualizarPDF(doc, `projecoes_${new Date().toISOString().slice(0, 10)}.pdf`, 'Projeções');
         }
 
         function limparFiltrosProjecoes() {
@@ -5289,6 +5398,7 @@
                 if (!document.getElementById('modal-camera').classList.contains('hidden')) { fecharCamera(); return; }
                 if (!document.getElementById('modal-origem-cupom').classList.contains('hidden')) { fecharOrigemCupom(); return; }
                 if (!document.getElementById('modal-cupom').classList.contains('hidden')) { fecharModalCupom(); return; }
+                if (!document.getElementById('modal-pdf').classList.contains('hidden')) { fecharModalPDF(); return; }
                 fecharModalLancamentoCategoria(); fecharDetalheDashboard(); fecharDicaTelaCheia();
             }
         });
